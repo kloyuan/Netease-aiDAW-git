@@ -25,9 +25,10 @@ interface State {
   selection: Scope | null
 
   restore: (id: string) => void
-  undo: () => void
   /** 把当前工程存为一个新版本 */
-  commitSong: (label: string) => void
+  commitSong: (label: string) => string
+  setSong: (song: Song) => void
+  spend: (n: number) => void
   toggleAgent: () => void
   setMix: (id: TrackId, patch: Partial<Mix>) => void
   setMaster: (on: boolean) => void
@@ -50,12 +51,13 @@ export const useStudio = create<State>((set, get) => {
       const r = checkout(get().versions, id)
       if (r) set({ song: r.song, versions: r.tree })
     },
-    undo: () => {
-      const { versions } = get()
-      const parent = versions.nodes.find((n) => n.id === versions.current)?.parent
-      if (parent) get().restore(parent)
+    commitSong: (label) => {
+      const next = commit(get().versions, get().song, label)
+      set({ versions: next })
+      return next.current
     },
-    commitSong: (label) => set((s) => ({ versions: commit(s.versions, s.song, label) })),
+    setSong: (song) => set({ song }),
+    spend: (n) => set((s) => ({ credits: s.credits - n })),
     toggleAgent: () => set((s) => ({ agentOpen: !s.agentOpen })),
     setMix: (id, patch) =>
       set((s) => ({ song: { ...s.song, mix: { ...s.song.mix, [id]: { ...s.song.mix[id], ...patch } } } })),

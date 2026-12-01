@@ -1,4 +1,5 @@
 import { STYLES } from '@shenggao/editor-core'
+import { useAgent } from '../agent'
 import { useStudio } from '../store'
 import { Knob } from './Icons'
 import { Transport } from './Transport'
@@ -9,7 +10,8 @@ export function TopBar() {
   const credits = useStudio((s) => s.credits)
   const current = useStudio((s) => s.versions.current)
   const canUndo = useStudio((s) => !!s.versions.nodes.find((n) => n.id === s.versions.current)?.parent)
-  const undo = useStudio((s) => s.undo)
+  const undo = useAgent((s) => s.undo)
+  const run = useAgent((s) => s.run)
   const agentOpen = useStudio((s) => s.agentOpen)
   const toggleAgent = useStudio((s) => s.toggleAgent)
 
@@ -39,7 +41,7 @@ export function TopBar() {
       <button className="btn sm" type="button" disabled={!canUndo} onClick={undo}>
         撤销
       </button>
-      <button className="btn sm pri" type="button" disabled title="发布流程在阶段 4 接入">
+      <button className="btn sm pri" type="button" onClick={() => run('发布当前版本')}>
         发布
       </button>
     </header>

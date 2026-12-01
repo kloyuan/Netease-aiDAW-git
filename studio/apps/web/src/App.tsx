@@ -1,4 +1,6 @@
 import { AudioCheck } from './AudioCheck'
+import { AgentPanel } from './components/agent/AgentPanel'
+import { VersionBar } from './components/VersionBar'
 import { SelBar } from './components/timeline/SelBar'
 import { Timeline } from './components/timeline/Timeline'
 import { TopBar } from './components/TopBar'
@@ -25,14 +27,10 @@ export function App() {
             <SelBar />
             <Timeline />
           </section>
-          <aside className="ag" id="ag">
-            <div className="aghd">
-              <h2>Agent</h2>
-              <p>对话、候选和版本树在阶段 4 接入</p>
-            </div>
-          </aside>
+          <AgentPanel />
         </div>
       )}
+      {!debugAudio && <VersionBar />}
     </div>
   )
 }

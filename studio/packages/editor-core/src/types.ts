@@ -57,7 +57,7 @@ export interface Scope {
   tracks: TrackId[]
 }
 
-export type OpSource = 'chat' | 'timeline' | 'panel' | 'agent' | 'button'
+export type OpSource = 'chat' | 'timeline' | 'panel' | 'agent' | 'button' | 'clarify'
 
 /** 统一编辑指令。目前覆盖原型已有的四种。 */
 export type Op =
@@ -65,6 +65,11 @@ export type Op =
   | { op: 'restyle'; scope: Scope; intent: { style: StyleId }; source: OpSource; parent: string }
   | { op: 'mix'; scope: Scope; intent: { vol?: number; bright?: number }; source: OpSource; parent: string }
   | { op: 'master'; source: OpSource; parent: string }
+
+type DistributiveOmit<T, K extends keyof never> = T extends unknown ? Omit<T, K> : never
+
+/** 还没填来源和父版本的 Op:解析器和建议产出的是它,提交时由编排层补全。 */
+export type OpDraft = DistributiveOmit<Op, 'source' | 'parent'>
 
 export interface VersionNode {
   id: string

@@ -1,0 +1,45 @@
+/* Agent 面板、卡片、版本栏样式。从 prototype/index.html 迁入。 */
+.mem{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font:500 11px var(--mono);color:var(--faint)}
+.mem span{padding:1px 8px;border-radius:3px;background:var(--lane);color:var(--acc);box-shadow:inset 0 0 6px #000}
+.msgs{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;background:var(--inset);box-shadow:inset 0 4px 12px rgba(0,0,0,.6)}
+.m{font-size:14px}
+.m.u{align-self:flex-end;max-width:85%;background:#22140e;color:var(--acc);border:1px solid var(--acc-dim);padding:8px 12px;border-radius:8px 8px 2px 8px}
+.lbl{font:500 11px var(--mono);color:var(--faint);margin-top:4px}
+.card{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.card.sug{border-color:var(--acc-dim)}
+.card h3{margin:0;font-size:14px;font-weight:700}
+.bd{display:flex;flex-wrap:wrap;gap:6px}
+.bd span{font:500 11px var(--mono);padding:1px 7px;border-radius:3px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.bd .gen{color:var(--acc);border-color:var(--acc-dim)}
+.bd .dsp{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.bd .full{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.note{font-size:12px;color:var(--mute)}
+.note.warn{color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+details summary{font:500 11px var(--mono);color:var(--mute);cursor:pointer}
+pre{margin:6px 0 0;padding:8px 10px;font:12px/1.45 var(--mono);color:var(--acc);background:var(--lane);border-radius:6px;box-shadow:inset 0 0 10px #000;overflow-x:auto}
+.prog{height:4px;border-radius:2px;background:#000;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--acc);box-shadow:var(--glow);animation:fill linear forwards}
+@keyframes fill{to{width:100%}}
+.cands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;touch-action:pan-y}
+.cand{height:46px;border-radius:6px;border:0;background:var(--raise);box-shadow:var(--raised);font:700 16px var(--mono);color:var(--mute)}
+.cand[aria-pressed=true]{background:#0e0e10;box-shadow:var(--pressed);color:var(--acc);text-shadow:var(--glow)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:30px;padding:4px 11px;border-radius:5px;border:0;background:var(--raise);box-shadow:var(--raised);font-size:12px;color:var(--ink)}
+.chip.on,.tchip[aria-pressed=true]{background:#0e0e10;box-shadow:var(--pressed);color:var(--acc)}
+.comp{display:grid;gap:8px;padding:10px 16px 14px;border-top:1px solid #000;box-shadow:0 -1px 0 rgba(255,255,255,.04)}
+.comp form{display:flex;gap:8px}
+.comp input{flex:1;height:42px;padding:0 12px;border-radius:6px;border:1px solid #000;background:var(--lane);box-shadow:inset 0 0 14px #000;font-size:16px;color:var(--acc);caret-color:var(--acc)}
+.comp input::placeholder{color:var(--faint)}
+.vers{display:flex;align-items:center;gap:10px;overflow-x:auto;padding:10px var(--gr) 10px var(--gl);border-top:1px solid #000;background:var(--panel);box-shadow:0 -6px 14px rgba(0,0,0,.3)}
+.vers>span{font:500 11px var(--mono);color:var(--faint);flex:none}
+.vl{display:flex;gap:8px}
+.vc{flex:none;text-align:left;line-height:1.35;padding:5px 10px;border-radius:5px;border:0;background:var(--raise);box-shadow:var(--raised)}
+.vc b{font:700 12px var(--mono)}
+.vc span{display:block;font-size:12px;color:var(--mute);white-space:nowrap}
+.vc.cur{background:#0e0e10;box-shadow:var(--pressed)}
+.vc.cur b{color:var(--acc);text-shadow:var(--glow)}
+.aghd{display:flex;align-items:flex-start;gap:10px}
+.aghd>div{flex:1}
+.agclose{width:30px;height:30px;border:0;border-radius:6px;background:var(--raise);box-shadow:var(--raised);color:var(--mute);flex:none;display:grid;place-items:center}
+.agclose:active{box-shadow:var(--pressed)}

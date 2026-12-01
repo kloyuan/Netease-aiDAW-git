@@ -9,7 +9,9 @@ import {
   sectionSelection,
   type Scope,
 } from '@shenggao/editor-core'
+import { CANDIDATE_LABELS } from '@shenggao/editor-core'
 import { transport } from '../../audio'
+import { useAgent, useLocked } from '../../agent'
 import { useFrame } from '../../hooks/useTransport'
 import { useStudio } from '../../store'
 import { LaneCanvas } from './LaneCanvas'
@@ -22,6 +24,9 @@ export function Timeline() {
   const sel = useStudio((s) => s.selection)
   const select = useStudio((s) => s.select)
   const { bars } = song
+  const locked = useLocked()
+  const busy = useAgent((s) => s.busy)
+  const preview = useAgent((s) => s.pend?.pick ?? null)
 
   const lanes = useRef<HTMLDivElement>(null)
   const rows = useRef<(HTMLDivElement | null)[]>([])
@@ -47,7 +52,7 @@ export function Timeline() {
 
   const onPointerDown = (e: React.PointerEvent) => {
     const row = (e.target as HTMLElement).closest<HTMLElement>('[data-track]')
-    if (!row) return
+    if (!row || locked) return
     e.preventDefault()
     lanes.current!.setPointerCapture(e.pointerId)
     drag.current = { bar: barAt(e.clientX), track: Number(row.dataset.track) }
@@ -61,7 +66,9 @@ export function Timeline() {
     drag.current = null
   }
 
-  const pick = (s: Scope) => select(s)
+  const pick = (s: Scope) => {
+    if (!locked) select(s)
+  }
 
   return (
     <div className="tlw">
@@ -117,7 +124,9 @@ export function Timeline() {
             <div key={t.id} className="ln trk rt" data-track={i} ref={(el) => { rows.current[i] = el }}>
               <LaneCanvas id={t.id} cells={song.tracks[t.id]} bars={bars} style={song.style} />
               {inSelection(sel, t.id) && sel && (
-                <div className="sel" style={{ left: pct(sel.from / bars), width: pct((sel.to - sel.from) / bars) }} />
+                <div className={'sel' + (busy ? ' busy' : '')} style={{ left: pct(sel.from / bars), width: pct((sel.to - sel.from) / bars) }}>
+                  <em>{busy ? '生成中…' : preview !== null ? '预览 ' + CANDIDATE_LABELS[preview] : ''}</em>
+                </div>
               )}
             </div>
           ))}
