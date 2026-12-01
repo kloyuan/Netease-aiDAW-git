@@ -1,0 +1,37 @@
+/* 顶栏与通用控件样式。从 prototype/index.html 迁入,保持外观一致。 */
+/* 屏幕质感:黑底、扫描线、内阴影 */
+.lcd,.screen{background:var(--lane) repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px);border:1px solid #000;box-shadow:inset 0 0 18px rgba(0,0,0,.9)}
+.lcd{border-radius:6px;padding:0 12px;height:38px;display:inline-flex;align-items:center;color:var(--acc);font:700 13px/1 var(--mono);text-shadow:var(--glow);white-space:nowrap;font-variant-numeric:tabular-nums}
+.lcd small{font:500 10px var(--mono);color:var(--acc-dim);text-shadow:none;margin-right:8px}
+
+.app{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:12px var(--gr) 12px var(--gl);background:var(--panel);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 1px 0 #000,0 8px 18px rgba(0,0,0,.35);position:relative;z-index:6}
+.brand{display:flex;align-items:center;gap:9px;font:800 19px/1 var(--display);letter-spacing:-.02em}
+.brand small{font:500 10px var(--mono);color:var(--faint);letter-spacing:.04em;border:1px solid var(--line);border-radius:3px;padding:2px 6px}
+.proj{display:flex;align-items:center;gap:0}
+.proj h1{margin:0;font:700 14px/1.4 var(--sans)}
+.vtag{font:700 13px var(--mono);margin-left:10px;padding-left:10px;border-left:1px solid var(--acc-dim)}
+.trans{display:flex;align-items:center;gap:14px;margin:0 4px}
+.play,.ibtn{border:0;border-radius:50%;background:radial-gradient(circle at 50% 28%,#3a3b42,#212227);color:var(--mute);display:grid;place-items:center;flex:none;
+  box-shadow:0 4px 8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.09);transition:transform .2s var(--ease),box-shadow .2s var(--ease),color .2s}
+.play{width:34px;height:34px;color:var(--ink)}
+.top .play svg,.top .ibtn svg{width:11px;height:11px}
+.play[aria-label="暂停"]{color:var(--acc);filter:drop-shadow(0 0 4px rgba(236,106,60,.5))}
+.ibtn{width:34px;height:34px}
+.play:active,.ibtn:active{transform:translateY(2px);box-shadow:0 1px 2px rgba(0,0,0,.6),var(--pressed)}
+.clock{font:500 12px var(--mono);color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.clock b{font-weight:700}
+.lcd.clock{color:var(--acc)}
+.meta{font:700 12px var(--mono)}
+.sp{flex:1}
+.cred b{font-weight:700}
+.btn{height:34px;padding:0 14px;border-radius:6px;border:0;background:var(--raise);color:var(--ink);font:500 13px var(--sans);white-space:nowrap;box-shadow:var(--raised);transition:transform .15s var(--ease),box-shadow .15s var(--ease)}
+.btn:hover:not(:disabled){background:#35363d}
+.btn:active:not(:disabled){transform:translateY(1px);box-shadow:var(--pressed)}
+.btn.sm{height:32px;padding:0 11px;font-size:13px}
+.top .btn.sm{height:38px;padding:0 16px}
+.btn.pri{background:var(--acc);color:#1b0d07;font-weight:700;box-shadow:0 2px 3px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.pri:hover:not(:disabled){background:#f2784b}
+.agtoggle[aria-pressed=true]{background:#0e0e10;box-shadow:var(--pressed);color:var(--acc)}
+.top .btn.sm{height:38px;padding:0 16px}
+@media(max-width:760px){.agtoggle{display:none}.top{gap:8px 12px}.top .trans,.top .meta,.brand small{display:none}.top .btn.sm{height:34px;padding:0 12px}}
