@@ -1,5 +1,6 @@
 import { TRACKS, type TrackId } from '@shenggao/editor-core'
-import { engine, monitor, syncMix, transport } from './audio'
+import { engine, syncMix, transport } from './audio'
+import { useStudio } from './store'
 
 export interface SelfTestResult {
   pass: boolean
@@ -8,6 +9,8 @@ export interface SelfTestResult {
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const ids = TRACKS.map((t) => t.id)
+const setMon = (id: TrackId, k: 'mute' | 'solo', v: boolean) =>
+  useStudio.setState((s) => ({ mon: { ...s.mon, [id]: { ...s.mon[id], [k]: v } } }))
 
 /** 在一个时间窗内采样,返回每条轨道和总输出的峰值 */
 async function sample(ms: number) {
@@ -42,7 +45,7 @@ export async function runSelfTest(): Promise<SelfTestResult> {
     lines.push((ok ? '通过  ' : '失败  ') + msg)
     if (!ok) pass = false
   }
-  ids.forEach((id) => { monitor[id].mute = false; monitor[id].solo = false })
+  ids.forEach((id) => { setMon(id, 'mute', false); setMon(id, 'solo', false) })
 
   transport.stop()
   transport.seek(16)
@@ -55,7 +58,7 @@ export async function runSelfTest(): Promise<SelfTestResult> {
   check(a.master! > SIGNAL, '总输出有信号')
   ids.forEach((id) => check(a[id]! > SIGNAL, `${id} 有信号`))
 
-  monitor.drums.mute = true
+  setMon('drums', 'mute', true)
   syncMix()
   await wait(300)
   const b = await sample(1500)
@@ -63,8 +66,8 @@ export async function runSelfTest(): Promise<SelfTestResult> {
   check(b.drums! < SILENT, '静音后鼓归零')
   check(b.bass! > SIGNAL, '静音鼓不影响贝斯')
 
-  monitor.drums.mute = false
-  monitor.bass.solo = true
+  setMon('drums', 'mute', false)
+  setMon('bass', 'solo', true)
   syncMix()
   await wait(300)
   const c = await sample(1500)
@@ -72,7 +75,7 @@ export async function runSelfTest(): Promise<SelfTestResult> {
   check(c.bass! > SIGNAL, '独奏的贝斯有信号')
   ids.filter((id) => id !== 'bass').forEach((id) => check(c[id]! < SILENT, `独奏时 ${id} 归零`))
 
-  monitor.bass.solo = false
+  setMon('bass', 'solo', false)
   syncMix()
   transport.pause()
   await wait(500)

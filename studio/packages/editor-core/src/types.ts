@@ -32,6 +32,12 @@ export interface Section {
   to: number
 }
 
+export interface Lyric {
+  /** 起始小节(从 0 起),每句占 4 小节 */
+  bar: number
+  text: string
+}
+
 /** 工程快照。版本树的每个节点保存一份不可变快照。 */
 export interface Song {
   style: StyleId
@@ -39,6 +45,7 @@ export interface Song {
   master: boolean
   bars: number
   sections: Section[]
+  lyrics: Lyric[]
   tracks: Record<TrackId, Cell[]>
   mix: Record<TrackId, Mix>
 }

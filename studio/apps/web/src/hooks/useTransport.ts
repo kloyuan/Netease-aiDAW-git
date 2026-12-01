@@ -52,3 +52,18 @@ export function useSpaceToggle() {
     return () => document.removeEventListener('keydown', onKey)
   }, [])
 }
+
+/** 在每个动画帧调用 cb(当前播放步数)。用于播放头这类不适合走 React 状态的高频更新。 */
+export function useFrame(cb: (step: number) => void) {
+  const fn = useRef(cb)
+  fn.current = cb
+  useEffect(() => {
+    let raf = 0
+    const frame = () => {
+      fn.current(transport.getStep())
+      raf = requestAnimationFrame(frame)
+    }
+    raf = requestAnimationFrame(frame)
+    return () => cancelAnimationFrame(raf)
+  }, [])
+}

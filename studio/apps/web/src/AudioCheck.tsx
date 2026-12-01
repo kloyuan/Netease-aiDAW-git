@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { TRACKS, STEPS_PER_BAR, fmtTime, type TrackId } from '@shenggao/editor-core'
-import { engine, monitor, syncMix, transport } from './audio'
+import { engine, transport } from './audio'
 import { useStudio } from './store'
 import { runSelfTest, type SelfTestResult } from './selftest'
 
@@ -9,6 +9,8 @@ export function AudioCheck() {
   const song = useStudio((s) => s.song)
   const setMix = useStudio((s) => s.setMix)
   const setMaster = useStudio((s) => s.setMaster)
+  const mon = useStudio((s) => s.mon)
+  const toggleMon = useStudio((s) => s.toggleMon)
   const [playing, setPlaying] = useState(false)
   const [, force] = useState(0)
   const [result, setResult] = useState<SelfTestResult | null>(null)
@@ -17,7 +19,6 @@ export function AudioCheck() {
   const meters = useRef<Record<string, HTMLElement | null>>({})
 
   useEffect(() => transport.subscribe(() => setPlaying(transport.playing)), [])
-  useEffect(() => { syncMix() }, [song.mix, song.master])
 
   useEffect(() => {
     let raf = 0
@@ -40,12 +41,6 @@ export function AudioCheck() {
     if (new URLSearchParams(location.search).has('selftest')) void selfTest()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-
-  const toggleMon = (id: TrackId, k: 'mute' | 'solo') => {
-    monitor[id][k] = !monitor[id][k]
-    syncMix()
-    force((n) => n + 1)
-  }
 
   const selfTest = async () => {
     setTesting(true)
@@ -80,8 +75,8 @@ export function AudioCheck() {
       {TRACKS.map((t) => (
         <div key={t.id} style={row}>
           <b style={{ color: `var(--t-${t.id})` }}>{t.name}</b>
-          <button aria-pressed={monitor[t.id].mute} onClick={() => toggleMon(t.id, 'mute')}>静音{monitor[t.id].mute ? ' ✓' : ''}</button>
-          <button aria-pressed={monitor[t.id].solo} onClick={() => toggleMon(t.id, 'solo')}>独奏{monitor[t.id].solo ? ' ✓' : ''}</button>
+          <button aria-pressed={mon[t.id].mute} onClick={() => toggleMon(t.id, 'mute')}>静音{mon[t.id].mute ? ' ✓' : ''}</button>
+          <button aria-pressed={mon[t.id].solo} onClick={() => toggleMon(t.id, 'solo')}>独奏{mon[t.id].solo ? ' ✓' : ''}</button>
           <div>{bar(t.id, `var(--t-${t.id})`)}</div>
           <label style={{ font: '500 11px var(--mono)' }}>
             音量 <input type="range" min={0} max={1} step={0.05} value={song.mix[t.id].vol} onChange={(e) => setMix(t.id, { vol: +e.target.value })} />
