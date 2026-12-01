@@ -1,6 +1,5 @@
 import { create } from 'zustand'
-import { createTree, checkout, type Song, type VersionTree } from '@shenggao/editor-core'
-import { initSong } from './demoSong'
+import { createTree, checkout, createDemoSong, type Song, type VersionTree } from '@shenggao/editor-core'
 
 interface State {
   song: Song
@@ -9,7 +8,7 @@ interface State {
 }
 
 export const useStudio = create<State>((set, get) => {
-  const song = initSong()
+  const song = createDemoSong()
   return {
     song,
     versions: createTree(song),

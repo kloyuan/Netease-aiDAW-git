@@ -50,12 +50,12 @@ export interface Scope {
   tracks: TrackId[]
 }
 
-export type OpSource = 'chat' | 'timeline' | 'panel'
+export type OpSource = 'chat' | 'timeline' | 'panel' | 'agent' | 'button'
 
 /** 统一编辑指令。目前覆盖原型已有的四种。 */
 export type Op =
   | { op: 'regenerate'; scope: Scope; intent: { density?: number; hint?: string }; source: OpSource; parent: string }
-  | { op: 'restyle'; intent: { style: StyleId }; source: OpSource; parent: string }
+  | { op: 'restyle'; scope: Scope; intent: { style: StyleId }; source: OpSource; parent: string }
   | { op: 'mix'; scope: Scope; intent: { vol?: number; bright?: number }; source: OpSource; parent: string }
   | { op: 'master'; source: OpSource; parent: string }
 
@@ -64,4 +64,14 @@ export interface VersionNode {
   parent: string | null
   label: string
   snapshot: Song
+}
+
+export type DrumPiece = 'k' | 's' | 'h'
+
+/** 一个音符。st 为小节内 16 分音符步位(0..15);鼓的 p 是打击乐件,其余是 MIDI 音高 */
+export interface Note {
+  st: number
+  len: number
+  p: number | DrumPiece
+  v: number
 }
