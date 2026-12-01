@@ -65,6 +65,7 @@ export class Transport {
   play(from?: number) {
     this.engine.ensure()
     void this.engine.resume()
+    this.engine.cut() // 重新定位时丢掉旧位置还没响完的音符
     if (this.timer) clearInterval(this.timer)
     this.playing_ = true
     this.gstep = from ?? this.pos
@@ -80,6 +81,7 @@ export class Transport {
     this.playing_ = false
     if (this.timer) clearInterval(this.timer)
     this.timer = null
+    this.engine.cut()
     this.emit()
   }
 

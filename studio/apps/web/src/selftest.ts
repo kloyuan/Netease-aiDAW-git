@@ -31,7 +31,9 @@ const SILENT = 0.001 // 低于此值视为"无声"
  * 1. 从副歌(5 轨都有内容)开始播放,每条轨道和总输出都应有信号
  * 2. 静音鼓,鼓电平应归零,其他轨不受影响
  * 3. 独奏贝斯,其他轨应归零
- * 4. 暂停后尾音应衰减到零
+ * 4. 暂停后声音应立刻停止
+ * 5. 暂停后再播放应能出声
+ * 6. 播放中跳转,旧位置的尾音被切掉
  */
 export async function runSelfTest(): Promise<SelfTestResult> {
   const lines: string[] = []
@@ -73,13 +75,27 @@ export async function runSelfTest(): Promise<SelfTestResult> {
   monitor.bass.solo = false
   syncMix()
   transport.pause()
-  // 已排进时钟的音符不会被截断,会自然衰减(铺底最长约 2.5 秒),所以分两次看
   await wait(500)
-  const d1 = await sample(200)
-  await wait(3500)
-  const d2 = await sample(500)
-  lines.push(`阶段 4 暂停后: 0.5 秒 master=${f(d1.master!)} → 4 秒 master=${f(d2.master!)}`)
-  check(d2.master! < SILENT, '暂停后尾音衰减到零(不是持续有信号)')
+  const d = await sample(300)
+  lines.push(`阶段 4 暂停后 0.5 秒: master=${f(d.master!)}`)
+  check(d.master! < SILENT, '暂停后声音立刻停止(不拖尾)')
+
+  // 暂停后再播放,应当能重新出声(闸门没有把后面的音符一起切掉)
+  transport.play()
+  await wait(400)
+  const e = await sample(1500)
+  lines.push(`阶段 5 再次播放: master=${f(e.master!)}`)
+  check(e.master! > SIGNAL, '暂停后再播放能重新出声')
+
+  // 播放中跳转:旧位置的尾音应被切掉,新位置照常出声
+  transport.seek(0)
+  await wait(300)
+  const g = await sample(800)
+  lines.push(`阶段 6 播放中跳到第 1 小节(前奏无鼓无人声): drums=${f(g.drums!)} vocal=${f(g.vocal!)} pad=${f(g.pad!)}`)
+  check(g.drums! < SILENT && g.vocal! < SILENT, '跳转后旧位置的鼓和人声被切掉')
+  check(g.pad! > SIGNAL, '跳转后新位置的铺底出声')
+  transport.pause()
+  await wait(300)
 
   transport.stop()
   lines.push(pass ? '\n结论: 全部通过' : '\n结论: 有失败项')

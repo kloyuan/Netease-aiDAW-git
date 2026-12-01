@@ -28,7 +28,7 @@ interface Graph {
   ctx: AudioContext
   comp: DynamicsCompressorNode
   master: GainNode
-  bus: Record<TrackId, { gain: GainNode; shelf: BiquadFilterNode; meter: AnalyserNode }>
+  bus: Record<TrackId, { gate: GainNode; gain: GainNode; shelf: BiquadFilterNode; meter: AnalyserNode }>
   meter: AnalyserNode
   noise: AudioBuffer
 }
@@ -57,7 +57,9 @@ export class AudioEngine {
 
     const bus = {} as Graph['bus']
     TRACK_IDS.forEach((id) => {
+      const gate = ctx.createGain()
       const gain = ctx.createGain()
+      gate.connect(gain)
       const shelf = ctx.createBiquadFilter()
       shelf.type = 'highshelf'
       shelf.frequency.value = 2800
@@ -66,7 +68,7 @@ export class AudioEngine {
       const m = ctx.createAnalyser()
       m.fftSize = 1024
       shelf.connect(m)
-      bus[id] = { gain, shelf, meter: m }
+      bus[id] = { gate, gain, shelf, meter: m }
     })
 
     const noise = ctx.createBuffer(1, (ctx.sampleRate * 0.4) | 0, ctx.sampleRate)
@@ -96,6 +98,26 @@ export class AudioEngine {
     return peak
   }
 
+  /**
+   * 立刻切断所有正在响和已排好但还没响的音符(约 30 毫秒淡出),不影响之后新排的音符。
+   * 做法:每条轨道的音符先进一个"闸门",切断时把旧闸门淡出丢弃,换上新闸门。
+   * 暂停和重新定位时调用,否则铺底等长音会在暂停后继续响好几秒。
+   */
+  cut() {
+    if (!this.g) return
+    const { ctx, bus } = this.g
+    const now = ctx.currentTime
+    TRACK_IDS.forEach((id) => {
+      const old = bus[id].gate
+      old.gain.cancelScheduledValues(now)
+      old.gain.setTargetAtTime(0, now, 0.01)
+      setTimeout(() => old.disconnect(), 300)
+      const fresh = ctx.createGain()
+      fresh.connect(bus[id].gain)
+      bus[id].gate = fresh
+    })
+  }
+
   resume() {
     return this.ensure().ctx.resume()
   }
@@ -119,7 +141,7 @@ export class AudioEngine {
   /** 在时间 t 发出一个音符。dur 单位秒。 */
   voice(id: TrackId, n: Note, t: number, dur: number, style: StyleId) {
     const { ctx, bus, noise } = this.ensure()
-    const out = bus[id].gain
+    const out = bus[id].gate
     const osc = (type: OscillatorType, f: number) => {
       const x = ctx.createOscillator()
       x.type = type
