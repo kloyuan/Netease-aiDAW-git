@@ -41,7 +41,7 @@
 |---|---|---|
 | `op` | `"regenerate" \| "restyle"` | MVP 只有这两个走后端;`mix`/`master` 前端本地,**不要发** |
 | `scope.bars` | `[int, int]` | 1 起闭区间;`restyle` 可省略(整首) |
-| `scope.tracks` | `string[]` | 取值 `drums, bass, chords, lead, vocal, pad`(以前端为准;Design.md 里的 `keys` 视为 `chords`) |
+| `scope.tracks` | `string[]` | 取值 `vocal, drums, bass, keys, pad`(共 5 条,以前端 `TrackId` 为准,与 Design.md 一致) |
 | `intent.density` | int,-2..2 | **相对当前的档位增量**(不是字符串 `"+1"`)。可省略 |
 | `intent.hint` | string | 自然语言补充,≤ 50 字。可省略 |
 | `intent.style` | `"pop" \| "lofi" \| "rock"` | 仅 `restyle`,必填 |

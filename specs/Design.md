@@ -1,7 +1,7 @@
 # AI 音乐创作工作台 · 模型调用架构与选型（Design v0.1）
 
 > 配套文档：[product-proposal.md](product-proposal.md)
-> 状态：草案。模型能力和价格信息截至 2026-12，接入前需按官方文档复核。
+> 状态：草案。Op 的线上字段以 [backend-api-v1-mvp.md](backend-api-v1-mvp.md) 为准(`density` 为整数档位增量,`hint` 为文字补充)。模型能力和价格信息截至 2026-12，接入前需按官方文档复核。
 
 ---
 
@@ -54,8 +54,8 @@
 {
   "op": "regenerate",
   "scope": { "bars": [33, 40], "tracks": ["drums"] },
-  "intent": { "density": "+1", "style_hint": "trap hi-hat" },
-  "keep": ["tempo", "key", "other_tracks"],
+  "intent": { "density": 1, "hint": "trap hi-hat" },
+  "keep": ["tempo", "key", "outside_selection"],
   "candidates": 3,
   "source": "chat",
   "parent_version": "v3.1"

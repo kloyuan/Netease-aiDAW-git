@@ -83,7 +83,7 @@
 
 - `source`:`chat | timeline | panel | agent | button | clarify | section`,仅用于数据回流分析。
 - `client`:`app | desktop`。
-- 轨道 id:`drums, bass, chords, lead, vocal, pad`(以实际为准,【待定】是否扩展)。
+- 轨道 id:`vocal, drums, bass, keys, pad`(共 5 条,以前端 `TrackId` 为准)。
 - 风格 id 见 `studio/packages/editor-core/src/constants.ts` 的 `STYLES`。
 
 ## 2. 接口清单
@@ -194,10 +194,10 @@
 ```ts
 Song {
   style, bpm, master, bars,           // 32 小节
-  sections: [{ name, from, to }],     // 前奏/主歌/预副歌/副歌/桥段/尾声
-  lyrics:   [{ bar, text }],
-  tracks:   { drums|bass|chords|lead|vocal|pad: Cell[bars] },  // Cell { seed, density }
-  mix:      { 轨道: { vol, bright } }
+  sections: [{ name, from, to }],     // 前端内部 0 起、右开区间 [from, to);接口层用 1 起闭区间 bars
+  lyrics:   [{ bar, text }],          // bar 为 0 起,每句占 4 小节
+  tracks:   { vocal|drums|bass|keys|pad: Cell[bars] },  // Cell { seed, density(-1 表示该小节无内容) }
+  mix:      { 轨道: { vol, bright(-2..2) } }
 }
 ```
 `Cell.seed` 是现在本地合成的随机种子,真实后端接入后会被音频/音符数据取代,届时结构需要一起重新设计。
