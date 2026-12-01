@@ -1,0 +1,89 @@
+import { TRACKS, type TrackId } from '@shenggao/editor-core'
+import { engine, monitor, syncMix, transport } from './audio'
+
+export interface SelfTestResult {
+  pass: boolean
+  lines: string[]
+}
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+const ids = TRACKS.map((t) => t.id)
+
+/** 在一个时间窗内采样,返回每条轨道和总输出的峰值 */
+async function sample(ms: number) {
+  const peak: Record<string, number> = { master: 0 }
+  ids.forEach((id) => (peak[id] = 0))
+  const end = performance.now() + ms
+  while (performance.now() < end) {
+    peak.master = Math.max(peak.master!, engine.level())
+    ids.forEach((id) => (peak[id] = Math.max(peak[id]!, engine.level(id))))
+    await wait(20)
+  }
+  return peak
+}
+
+const f = (n: number) => n.toFixed(3)
+const SIGNAL = 0.005 // 高于此值视为"有声"
+const SILENT = 0.001 // 低于此值视为"无声"
+
+/**
+ * 自动检查 Web Audio 链路:
+ * 1. 从副歌(5 轨都有内容)开始播放,每条轨道和总输出都应有信号
+ * 2. 静音鼓,鼓电平应归零,其他轨不受影响
+ * 3. 独奏贝斯,其他轨应归零
+ * 4. 暂停后尾音应衰减到零
+ */
+export async function runSelfTest(): Promise<SelfTestResult> {
+  const lines: string[] = []
+  let pass = true
+  const check = (ok: boolean, msg: string) => {
+    lines.push((ok ? '通过  ' : '失败  ') + msg)
+    if (!ok) pass = false
+  }
+  ids.forEach((id) => { monitor[id].mute = false; monitor[id].solo = false })
+
+  transport.stop()
+  transport.seek(16)
+  transport.play()
+  syncMix()
+  await wait(500)
+
+  const a = await sample(2500)
+  lines.push('阶段 1 全部播放: ' + [...['master', ...ids]].map((k) => `${k}=${f(a[k]!)}`).join(' '))
+  check(a.master! > SIGNAL, '总输出有信号')
+  ids.forEach((id) => check(a[id]! > SIGNAL, `${id} 有信号`))
+
+  monitor.drums.mute = true
+  syncMix()
+  await wait(300)
+  const b = await sample(1500)
+  lines.push('阶段 2 静音鼓: ' + ids.map((k) => `${k}=${f(b[k]!)}`).join(' '))
+  check(b.drums! < SILENT, '静音后鼓归零')
+  check(b.bass! > SIGNAL, '静音鼓不影响贝斯')
+
+  monitor.drums.mute = false
+  monitor.bass.solo = true
+  syncMix()
+  await wait(300)
+  const c = await sample(1500)
+  lines.push('阶段 3 独奏贝斯: ' + ids.map((k) => `${k}=${f(c[k]!)}`).join(' '))
+  check(c.bass! > SIGNAL, '独奏的贝斯有信号')
+  ids.filter((id) => id !== 'bass').forEach((id) => check(c[id]! < SILENT, `独奏时 ${id} 归零`))
+
+  monitor.bass.solo = false
+  syncMix()
+  transport.pause()
+  // 已排进时钟的音符不会被截断,会自然衰减(铺底最长约 2.5 秒),所以分两次看
+  await wait(500)
+  const d1 = await sample(200)
+  await wait(3500)
+  const d2 = await sample(500)
+  lines.push(`阶段 4 暂停后: 0.5 秒 master=${f(d1.master!)} → 4 秒 master=${f(d2.master!)}`)
+  check(d2.master! < SILENT, '暂停后尾音衰减到零(不是持续有信号)')
+
+  transport.stop()
+  lines.push(pass ? '\n结论: 全部通过' : '\n结论: 有失败项')
+  return { pass, lines }
+}
+
+export type { TrackId }

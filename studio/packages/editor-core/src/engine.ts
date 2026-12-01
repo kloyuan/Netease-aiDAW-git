@@ -28,7 +28,8 @@ interface Graph {
   ctx: AudioContext
   comp: DynamicsCompressorNode
   master: GainNode
-  bus: Record<TrackId, { gain: GainNode; shelf: BiquadFilterNode }>
+  bus: Record<TrackId, { gain: GainNode; shelf: BiquadFilterNode; meter: AnalyserNode }>
+  meter: AnalyserNode
   noise: AudioBuffer
 }
 
@@ -50,6 +51,9 @@ export class AudioEngine {
     const master = ctx.createGain()
     comp.connect(master)
     master.connect(ctx.destination)
+    const meter = ctx.createAnalyser()
+    meter.fftSize = 1024
+    master.connect(meter)
 
     const bus = {} as Graph['bus']
     TRACK_IDS.forEach((id) => {
@@ -59,14 +63,17 @@ export class AudioEngine {
       shelf.frequency.value = 2800
       gain.connect(shelf)
       shelf.connect(comp)
-      bus[id] = { gain, shelf }
+      const m = ctx.createAnalyser()
+      m.fftSize = 1024
+      shelf.connect(m)
+      bus[id] = { gain, shelf, meter: m }
     })
 
     const noise = ctx.createBuffer(1, (ctx.sampleRate * 0.4) | 0, ctx.sampleRate)
     const data = noise.getChannelData(0)
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
 
-    this.g = { ctx, comp, master, bus, noise }
+    this.g = { ctx, comp, master, bus, meter, noise }
     return this.g
   }
 
@@ -76,6 +83,17 @@ export class AudioEngine {
 
   get currentTime() {
     return this.ensure().ctx.currentTime
+  }
+
+  /** 当前输出的峰值电平(0..1)。id 省略时读总输出。引擎未创建时为 0。 */
+  level(id?: TrackId): number {
+    if (!this.g) return 0
+    const node = id ? this.g.bus[id].meter : this.g.meter
+    const buf = new Float32Array(node.fftSize)
+    node.getFloatTimeDomainData(buf)
+    let peak = 0
+    for (let i = 0; i < buf.length; i++) peak = Math.max(peak, Math.abs(buf[i]!))
+    return peak
   }
 
   resume() {
