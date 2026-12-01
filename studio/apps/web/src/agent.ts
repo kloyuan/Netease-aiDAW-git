@@ -13,6 +13,7 @@ import {
   type OpDraft,
   type OpSource,
   type Song,
+  ApiError,
   PARSE_TIMEOUT_MS,
 } from '@shenggao/editor-core'
 import { transport } from './audio'
@@ -152,7 +153,7 @@ export const useAgent = create<AgentState>((set, get) => {
       .catch((e: unknown) => {
         // 生成失败:解锁,让用户可以重试
         set((s) => ({ messages: s.messages.filter((m) => m.id !== progressId), busy: false }))
-        tell(`生成失败，请重试。${e instanceof Error && e.message ? e.message : ''}`.trim())
+        tell(e instanceof ApiError ? e.message : '生成失败，请重试。')
       })
   }
 
@@ -191,6 +192,7 @@ export const useAgent = create<AgentState>((set, get) => {
               bars: st.song.bars,
               selection: st.selection,
               bpm: st.song.bpm,
+              key: 'A minor',
               lyrics: st.song.lyrics,
             },
           },
@@ -204,10 +206,10 @@ export const useAgent = create<AgentState>((set, get) => {
           else if (r.kind === 'clarify') add({ kind: 'options', text: r.text, tone: 'ask', options: r.options, picked: null })
           else add({ kind: 'options', text: r.text, tone: 'note', options: r.options, picked: null })
         })
-        .catch(() => {
+        .catch((e: unknown) => {
           clearTimeout(timer)
           set({ busy: false })
-          tell(ac.signal.aborted ? '解析超时了，请重试。' : '没能理解这句话，请再说一次。')
+          tell(ac.signal.aborted ? '解析超时了，请重试。' : e instanceof ApiError ? e.message : '没能理解这句话，请再说一次。')
         })
     },
 

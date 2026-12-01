@@ -9,6 +9,7 @@
     "dev": "npm run dev -w @shenggao/web",
     "build": "npm run build -w @shenggao/web",
     "typecheck": "npm run typecheck -w @shenggao/editor-core && npm run typecheck -w @shenggao/web",
-    "dev:host": "npm run dev:host -w @shenggao/web"
+    "dev:host": "npm run dev:host -w @shenggao/web",
+    "fake-api": "node tools/fake-api.mjs"
   }
 }
