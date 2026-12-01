@@ -1,27 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
-import { EXAMPLES, useAgent, type Msg } from '../../agent'
+import { EXAMPLES, useAgent } from '../../agent'
+import { useIsMobile } from '../../hooks/useIsMobile'
+import { useUi } from '../../ui'
 import { useStudio } from '../../store'
-import { Applied, Candidates, Confirm, Label, Options, Progress, Publish, Suggestion, TextMsg } from './Cards'
-
-function Message({ m }: { m: Msg }) {
-  switch (m.kind) {
-    case 'text': return <TextMsg m={m} />
-    case 'label': return <Label m={m} />
-    case 'suggestion': return <Suggestion m={m} />
-    case 'options': return <Options m={m} />
-    case 'confirm': return <Confirm m={m} />
-    case 'progress': return <Progress m={m} />
-    case 'cands': return <Candidates m={m} />
-    case 'dsp': return <Applied m={m} />
-    case 'publish': return <Publish m={m} />
-  }
-}
+import { Message } from './Message'
 
 export function AgentPanel() {
   const messages = useAgent((s) => s.messages)
   const memory = useAgent((s) => s.memory)
   const run = useAgent((s) => s.run)
   const toggleAgent = useStudio((s) => s.toggleAgent)
+  const mobile = useIsMobile()
+  const sheetId = useUi((s) => s.sheetId)
+  const tab = useUi((s) => s.tab)
+  const runSuggestion = useAgent((s) => s.runSuggestion)
+  const nextSuggestion = messages.find((m) => m.kind === 'suggestion' && !m.done)
+  const shown = mobile ? messages.filter((m) => m.id !== sheetId) : messages
   const [text, setText] = useState('')
   const box = useRef<HTMLDivElement>(null)
 
@@ -29,7 +23,7 @@ export function AgentPanel() {
   useEffect(() => {
     const el = box.current
     if (el) el.scrollTop = el.scrollHeight
-  }, [messages])
+  }, [messages, tab, sheetId])
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -59,12 +53,20 @@ export function AgentPanel() {
         </button>
       </div>
       <div className="msgs" ref={box} aria-live="polite">
-        {messages.map((m) => (
+        {shown.map((m) => (
           <Message key={m.id} m={m} />
         ))}
       </div>
       <div className="comp">
-        <div className="chips">
+        <div className="mtip" hidden={!nextSuggestion}>
+          {nextSuggestion?.kind === 'suggestion' && (
+            <>
+              <span>建议：{nextSuggestion.title}</span>
+              <button type="button" className="btn sm pri" onClick={() => runSuggestion(nextSuggestion.id)}>一键执行</button>
+            </>
+          )}
+        </div>
+        <div className="chips" id="ex">
           {EXAMPLES.map((t) => (
             <button key={t} type="button" className="chip" onClick={() => run(t)}>
               {t}

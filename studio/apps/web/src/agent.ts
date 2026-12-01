@@ -19,6 +19,7 @@ import {
 } from '@shenggao/editor-core'
 import { transport } from './audio'
 import { useStudio } from './store'
+import { isMobile, useUi } from './ui'
 
 /** 对话流里的一条内容。卡片的状态也存在这里,所以刷新界面或换成手机弹层都不会丢。 */
 export type Msg =
@@ -67,6 +68,9 @@ interface AgentState {
   undo: () => void
 }
 
+/** 手机上需要用户操作的卡片放进底部弹层;其余留在对话流里 */
+const SHEET_KINDS: Msg['kind'][] = ['options', 'confirm', 'progress', 'cands', 'dsp', 'publish']
+
 const LOCK_TEXT = '当前还有候选没处理，请先采用或放弃。'
 
 let nextId = 1
@@ -93,11 +97,19 @@ export const useAgent = create<AgentState>((set, get) => {
   const add = (m: NewMsg) => {
     const msg = mk(m)
     set((s) => ({ messages: [...s.messages, msg] }))
+    if (SHEET_KINDS.includes(msg.kind)) useUi.getState().present(msg.id)
     return msg.id
   }
+  const dismiss = (id: number) => useUi.getState().dismiss(id)
   const patch = (id: number, p: Partial<Msg>) =>
     set((s) => ({ messages: s.messages.map((m) => (m.id === id ? ({ ...m, ...p } as Msg) : m)) }))
-  const tell = (text: string) => add({ kind: 'text', who: 'agent', text })
+  const say = (text: string) => add({ kind: 'text', who: 'agent', text })
+  /** 手机上不在对话页时,Agent 的话用提示条弹出来,免得用户错过 */
+  const tell = (text: string) => {
+    const id = say(text)
+    if (isMobile() && useUi.getState().tab !== 'chat') useUi.getState().toast(text)
+    return id
+  }
   const studio = () => useStudio.getState()
   const current = () => studio().versions.current
   const locked = () => get().busy || !!get().pend
@@ -109,15 +121,16 @@ export const useAgent = create<AgentState>((set, get) => {
     const r = addMemory(get().memory, m)
     if (!r.added) return
     set({ memory: r.list })
-    tell(`结果回流：已记住“${m}”，之后的建议会参考。`)
+    say(`结果回流：已记住“${m}”，之后的建议会参考。`)
   }
 
   const dsp = (op: Op) => {
     const next = applyDsp(studio().song, op)
     studio().setSong(next)
     const vid = studio().commitSong(describeOp(next, op))
-    add({ kind: 'dsp', op, vid, undone: false })
+    const id = add({ kind: 'dsp', op, vid, undone: false })
     learn(op)
+    setTimeout(() => dismiss(id), 3200)
   }
 
   const exec = (op: Op) => {
@@ -137,6 +150,7 @@ export const useAgent = create<AgentState>((set, get) => {
       set((s) => ({ messages: s.messages.filter((m) => m.id !== progressId), busy: false }))
       const msgId = add({ kind: 'cands', op, qcFail, pick: null, state: 'open' })
       set({ pend: { op, base, seeds, pick: null, msgId } })
+      if (isMobile()) useUi.getState().toast('3 个候选已就绪')
     }, dur)
   }
 
@@ -179,6 +193,7 @@ export const useAgent = create<AgentState>((set, get) => {
     },
     cancelConfirm: (id) => {
       patch(id, { state: 'cancelled' })
+      dismiss(id)
       tell('已取消，没有改动。')
     },
 
@@ -209,6 +224,7 @@ export const useAgent = create<AgentState>((set, get) => {
         const vid = studio().commitSong(describeOp(studio().song, p.op) + ' · 候选 ' + label)
         patch(id, { state: 'adopted', adoptedId: vid })
         learn(p.op)
+        setTimeout(() => dismiss(id), 900)
       }, 700)
     },
 
@@ -220,6 +236,7 @@ export const useAgent = create<AgentState>((set, get) => {
       set({ pend: null })
       transport.setLoop(0, p.base.bars)
       patch(id, { state: 'discarded' })
+      dismiss(id)
       tell(`已放弃候选，保持 ${current()}。`)
     },
 
@@ -227,6 +244,7 @@ export const useAgent = create<AgentState>((set, get) => {
       const m = get().messages.find((x) => x.id === id)
       if (m?.kind !== 'dsp' || m.undone) return
       patch(id, { undone: true })
+      dismiss(id)
       const parent = studio().versions.nodes.find((n) => n.id === m.vid)?.parent
       if (parent) get().restoreVersion(parent)
     },
@@ -243,6 +261,7 @@ export const useAgent = create<AgentState>((set, get) => {
       const m = get().messages.find((x) => x.id === id)
       if (m?.kind !== 'options' || m.picked !== null) return
       patch(id, { picked: i })
+      dismiss(id)
       const o = m.options[i]!
       if (o.op) handle(o.op, 'clarify', '高')
       else if (o.say) get().run(o.say)
@@ -254,9 +273,13 @@ export const useAgent = create<AgentState>((set, get) => {
     },
     confirmPublish: (id) => {
       patch(id, { state: 'done' })
+      dismiss(id)
       tell('演示环境不会真正发布。真实流程会在这里调用发行接口，7 天后把播放、完播和跳出点数据回流给 Agent，用来调整下一首的建议。')
     },
-    cancelPublish: (id) => patch(id, { state: 'cancelled' }),
+    cancelPublish: (id) => {
+      patch(id, { state: 'cancelled' })
+      dismiss(id)
+    },
 
     restoreVersion: (id) => {
       if (locked()) return void tell('请先采用或放弃当前候选。')

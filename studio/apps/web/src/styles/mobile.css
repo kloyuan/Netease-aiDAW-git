@@ -1,0 +1,53 @@
+/* 手机布局:标签页、段落卡片、迷你播放器、底部弹层、提示条。从 prototype/index.html 迁入。 */
+.mtabs,.mob,.mtip,.sheet,.scrim,.toast{display:none}
+
+/* 手机:段落卡片 */
+.pl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;align-items:center;padding:14px var(--gr) 6px var(--gl)}
+.plw{position:relative;height:56px;cursor:pointer;border-radius:5px;background:var(--lane);box-shadow:inset 0 0 14px #000;padding:2px}
+.plw canvas{position:absolute;inset:0;width:100%;height:100%}
+.pl .clock{grid-column:2;color:var(--acc)}
+.pl .play{width:44px;height:44px}
+.scs{display:grid;gap:10px;padding:10px var(--gr) 18px var(--gl)}
+.sc{display:grid;gap:10px;padding:12px;border:1px solid #000;border-radius:8px;background:var(--panel);box-shadow:0 4px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05)}
+.sc.on{border-color:var(--acc);box-shadow:0 0 14px rgba(236,106,60,.22)}
+.schd{display:grid;gap:1px;padding:0;border:0;background:none;text-align:left}
+.schd b{font:800 17px var(--display)}
+.schd span{font:500 11px var(--mono);color:var(--mute)}
+.schd em{font-style:normal;font-size:13px;color:var(--mute)}
+.st{display:grid;gap:3px}
+.st div{display:flex;gap:2px}
+.st i{flex:1;height:5px;border-radius:1px}
+.sact{display:grid;gap:10px}
+.tchips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
+.sstat{font:700 12px var(--mono);color:var(--acc)}
+.shh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.shh span{width:40px;height:4px;border-radius:2px;background:var(--line);margin-left:calc(50% - 20px)}
+
+@media(max-width:899px){.work[data-ag=closed] .ag{display:none}}
+@media(max-width:899px){html,body{height:auto}.app{display:block;height:auto}.work{display:block}.ed{border-right:0}.tlw{overflow-y:visible}.ag{border-top:1px solid #000}.msgs{max-height:65vh}}
+@media(max-width:760px){
+body{padding-bottom:140px}
+.top{gap:8px 12px}
+.top .trans,.top .meta,.brand small{display:none}
+.top .btn.sm{height:34px;padding:0 12px}
+.mtabs{display:flex;gap:0;padding:8px var(--gr) 8px var(--gl);background:var(--panel);border-bottom:1px solid #000;position:sticky;top:0;z-index:20}
+.mtabs button{flex:1;height:36px;border:1px solid var(--line);background:transparent;color:var(--mute);font:700 13px var(--sans)}
+.mtabs button:first-child{border-radius:6px 0 0 6px}.mtabs button:last-child{border-radius:0 6px 6px 0}
+.mtabs button+button{border-left:0}
+.mtabs button[aria-selected=true]{background:var(--lane);color:var(--acc);box-shadow:inset 0 0 8px #000}
+.app[data-tab=sec] .mob{display:block}
+.app:not([data-tab=trk]) .ed{display:none}
+.app:not([data-tab=chat]) .aghd,.app:not([data-tab=chat]) .msgs{display:none}
+.ag{border-top:0;background:transparent}
+.msgs{max-height:none}
+.comp{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid #000;padding:8px var(--gr) calc(10px + env(safe-area-inset-bottom,0px)) var(--gl)}
+#ex{display:none}
+.mtip{display:flex;align-items:center;gap:8px;font-size:13px}
+.mtip span{flex:1;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scrim{display:block;position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.5)}
+.sheet{display:block;position:fixed;left:0;right:0;bottom:0;z-index:60;max-height:80vh;overflow:auto;background:var(--panel);border-radius:14px 14px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.6);padding:8px var(--gr) calc(18px + env(safe-area-inset-bottom,0px)) var(--gl)}
+.sheet .card{border:0;padding:0;background:transparent;box-shadow:none}
+.sheet .cand{height:56px;font-size:20px}
+.toast{display:block;position:fixed;left:var(--gl);right:var(--gr);bottom:128px;z-index:40;padding:10px 14px;border-radius:6px;background:var(--lane);border:1px solid #000;box-shadow:inset 0 0 14px #000,0 6px 16px rgba(0,0,0,.5);color:var(--acc);font:500 13px var(--mono)}
+}
+.mtip[hidden]{display:none}

@@ -13,6 +13,7 @@ import { CANDIDATE_LABELS } from '@shenggao/editor-core'
 import { transport } from '../../audio'
 import { useAgent, useLocked } from '../../agent'
 import { useFrame } from '../../hooks/useTransport'
+import { isMobile, useUi } from '../../ui'
 import { useStudio } from '../../store'
 import { LaneCanvas } from './LaneCanvas'
 import { TrackHead } from './TrackHead'
@@ -67,7 +68,11 @@ export function Timeline() {
   }
 
   const pick = (s: Scope) => {
-    if (!locked) select(s)
+    if (locked) {
+      if (isMobile()) useUi.getState().toast('请先采用或放弃当前候选')
+      return
+    }
+    select(s)
   }
 
   return (

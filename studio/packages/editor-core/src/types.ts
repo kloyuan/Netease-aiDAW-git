@@ -57,7 +57,7 @@ export interface Scope {
   tracks: TrackId[]
 }
 
-export type OpSource = 'chat' | 'timeline' | 'panel' | 'agent' | 'button' | 'clarify'
+export type OpSource = 'chat' | 'timeline' | 'panel' | 'agent' | 'button' | 'clarify' | 'section'
 
 /** 统一编辑指令。目前覆盖原型已有的四种。 */
 export type Op =
