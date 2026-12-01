@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -p . && vite build",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "dev:host": "vite --host"
   },
   "dependencies": {
     "@shenggao/editor-core": "^0.0.1",
