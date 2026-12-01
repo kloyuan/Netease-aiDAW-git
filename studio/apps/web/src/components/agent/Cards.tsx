@@ -1,4 +1,4 @@
-import { CANDIDATE_LABELS, ROUTE, LEVEL, cost, describeOp, toJSON, type Op } from '@shenggao/editor-core'
+import { CANDIDATE_LABELS, ROUTE, LEVEL, describeOp, toJSON, type Op } from '@shenggao/editor-core'
 import { useRef } from 'react'
 import { useAgent, type Msg } from '../../agent'
 import { useIsMobile } from '../../hooks/useIsMobile'
@@ -80,7 +80,7 @@ export function Confirm({ m }: { m: Of<'confirm'> }) {
   return (
     <div className="card">
       <h3>{describeOp(song, op)}</h3>
-      <Badges items={badgesFor(op, [['约 ' + cost(op) + ' 积分'], ['意图置信度：' + m.conf]])} />
+      <Badges items={badgesFor(op, [['意图置信度：' + m.conf]])} />
       <div className="note">{op.op === 'restyle' ? '保持不变：歌词、段落结构' : '保持不变：速度、调性、选区外的所有内容'}</div>
       {op.op === 'restyle' && <div className="note warn">会重做全部 5 条轨道。当前 {cur} 会留在版本树里，随时可以回去。</div>}
       {m.conf === '中' && <div className="note">没指定轨道，默认只改伴奏，人声不动。</div>}
@@ -100,7 +100,7 @@ export function Progress({ m }: { m: Of<'progress'> }) {
   return (
     <div className="card">
       <h3>生成中 · 低质量预览</h3>
-      <div className="note">{ROUTE[m.op.op]!.label} · 3 个候选 · 已扣 {m.cost} 积分{mobile ? ' · 可以离开，完成后会推送通知' : ''}</div>
+      <div className="note">{ROUTE[m.op.op]!.label} · 3 个候选{mobile ? ' · 可以离开，完成后会推送通知' : ''}</div>
       <div className="prog"><i style={{ animationDuration: m.dur + 'ms' }} /></div>
     </div>
   )
@@ -149,7 +149,7 @@ export function Applied({ m }: { m: Of<'dsp'> }) {
   return (
     <div className="card">
       <h3>已应用：{describeOp(song, m.op)}</h3>
-      <Badges items={badgesFor(m.op, [['0 积分']])} />
+      <Badges items={badgesFor(m.op, [])} />
       <div className="note">确定性处理，毫秒级生效，不调用生成模型。已存为 {m.vid}。</div>
       <div className="row">
         <button type="button" className="btn sm" disabled={m.undone} onClick={() => undo(m.id)}>撤销</button>

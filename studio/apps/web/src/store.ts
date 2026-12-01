@@ -17,7 +17,6 @@ interface State {
   title: string
   song: Song
   versions: VersionTree
-  credits: number
   agentOpen: boolean
   /** 静音/独奏:会话状态,不进版本树 */
   mon: Monitor
@@ -28,8 +27,6 @@ interface State {
   /** 把当前工程存为一个新版本 */
   commitSong: (label: string) => string
   setSong: (song: Song) => void
-  spend: (n: number) => void
-  refund: (n: number) => void
   toggleAgent: () => void
   setMix: (id: TrackId, patch: Partial<Mix>) => void
   setMaster: (on: boolean) => void
@@ -43,7 +40,6 @@ export const useStudio = create<State>((set, get) => {
     title: '夏夜未眠',
     song,
     versions: createTree(song, '初始生成 · 流行 96 BPM'),
-    credits: 120,
     agentOpen: true,
     mon: createMonitor(),
     selection: { from: 16, to: 24, tracks: ['drums', 'bass', 'keys', 'pad'] },
@@ -58,8 +54,6 @@ export const useStudio = create<State>((set, get) => {
       return next.current
     },
     setSong: (song) => set({ song }),
-    spend: (n) => set((s) => ({ credits: s.credits - n })),
-    refund: (n) => set((s) => ({ credits: s.credits + n })),
     toggleAgent: () => set((s) => ({ agentOpen: !s.agentOpen })),
     setMix: (id, patch) =>
       set((s) => ({ song: { ...s.song, mix: { ...s.song.mix, [id]: { ...s.song.mix[id], ...patch } } } })),

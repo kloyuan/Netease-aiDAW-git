@@ -5,7 +5,6 @@ import {
   addMemory,
   applyCandidate,
   applyDsp,
-  cost,
   describeOp,
   memoryFrom,
   type Confidence,
@@ -28,7 +27,7 @@ export type Msg =
   | { id: number; kind: 'suggestion'; title: string; why: string; label: string; op: OpDraft; done: boolean }
   | { id: number; kind: 'options'; text: string; tone: 'ask' | 'note'; options: IntentOption[]; picked: number | null }
   | { id: number; kind: 'confirm'; op: Op; conf: Confidence; state: 'open' | 'run' | 'cancelled' }
-  | { id: number; kind: 'progress'; op: Op; cost: number; dur: number }
+  | { id: number; kind: 'progress'; op: Op; dur: number }
   | { id: number; kind: 'cands'; op: Op; qcFail: boolean; pick: number | null; state: 'open' | 'adopting' | 'adopted' | 'discarded'; adoptedId?: string }
   | { id: number; kind: 'dsp'; op: Op; vid: string; undone: boolean }
   | { id: number; kind: 'publish'; version: string; state: 'open' | 'done' | 'cancelled' }
@@ -137,15 +136,9 @@ export const useAgent = create<AgentState>((set, get) => {
   }
 
   const exec = (op: Op) => {
-    const cst = cost(op)
-    if (studio().credits < cst) {
-      tell('积分不足。')
-      return
-    }
-    studio().spend(cst)
     set({ busy: true })
     const dur = op.op === 'restyle' ? 2200 : 1400
-    const progressId = add({ kind: 'progress', op, cost: cst, dur })
+    const progressId = add({ kind: 'progress', op, dur })
     const base = studio().song
     backend
       .generate({ op, base_version: current(), base })
@@ -157,10 +150,9 @@ export const useAgent = create<AgentState>((set, get) => {
         if (isMobile()) useUi.getState().toast('3 个候选已就绪')
       })
       .catch((e: unknown) => {
-        // 生成失败:退还积分,解锁,让用户可以重试
-        studio().refund(cst)
+        // 生成失败:解锁,让用户可以重试
         set((s) => ({ messages: s.messages.filter((m) => m.id !== progressId), busy: false }))
-        tell(`生成失败，已退还 ${cst} 积分。${e instanceof Error && e.message ? e.message : ''}`.trim())
+        tell(`生成失败，请重试。${e instanceof Error && e.message ? e.message : ''}`.trim())
       })
   }
 

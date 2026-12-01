@@ -24,7 +24,6 @@
 .lcd.clock{color:var(--acc)}
 .meta{font:700 12px var(--mono)}
 .sp{flex:1}
-.cred b{font-weight:700}
 .btn{height:34px;padding:0 14px;border-radius:6px;border:0;background:var(--raise);color:var(--ink);font:500 13px var(--sans);white-space:nowrap;box-shadow:var(--raised);transition:transform .15s var(--ease),box-shadow .15s var(--ease)}
 .btn:hover:not(:disabled){background:#35363d}
 .btn:active:not(:disabled){transform:translateY(1px);box-shadow:var(--pressed)}

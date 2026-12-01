@@ -7,7 +7,6 @@ import { Transport } from './Transport'
 export function TopBar() {
   const song = useStudio((s) => s.song)
   const title = useStudio((s) => s.title)
-  const credits = useStudio((s) => s.credits)
   const current = useStudio((s) => s.versions.current)
   const canUndo = useStudio((s) => !!s.versions.nodes.find((n) => n.id === s.versions.current)?.parent)
   const undo = useAgent((s) => s.undo)
@@ -31,10 +30,6 @@ export function TopBar() {
         {song.master ? ' · 已母带' : ''}
       </span>
       <span className="sp" />
-      <span className="lcd cred">
-        <small>积分</small>
-        <b>{credits}</b>
-      </span>
       <button className="btn sm agtoggle" type="button" aria-pressed={agentOpen} aria-controls="ag" onClick={toggleAgent}>
         Agent
       </button>
