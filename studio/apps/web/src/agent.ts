@@ -7,9 +7,7 @@ import {
   applyDsp,
   cost,
   describeOp,
-  makeCandidateSeeds,
   memoryFrom,
-  parseIntent,
   type Confidence,
   type IntentOption,
   type Op,
@@ -18,6 +16,7 @@ import {
   type Song,
 } from '@shenggao/editor-core'
 import { transport } from './audio'
+import { backend } from './backend'
 import { useStudio } from './store'
 import { isMobile, useUi } from './ui'
 
@@ -143,15 +142,21 @@ export const useAgent = create<AgentState>((set, get) => {
     set({ busy: true })
     const dur = op.op === 'restyle' ? 2200 : 1400
     const progressId = add({ kind: 'progress', op, cost: cst, dur })
-    setTimeout(() => {
-      const base = studio().song
-      const seeds = makeCandidateSeeds()
-      const qcFail = Math.random() < 0.45
-      set((s) => ({ messages: s.messages.filter((m) => m.id !== progressId), busy: false }))
-      const msgId = add({ kind: 'cands', op, qcFail, pick: null, state: 'open' })
-      set({ pend: { op, base, seeds, pick: null, msgId } })
-      if (isMobile()) useUi.getState().toast('3 个候选已就绪')
-    }, dur)
+    const base = studio().song
+    backend
+      .generate({ op, base })
+      .then(({ seeds, qcFail }) => {
+        set((s) => ({ messages: s.messages.filter((m) => m.id !== progressId), busy: false }))
+        const msgId = add({ kind: 'cands', op, qcFail, pick: null, state: 'open' })
+        set({ pend: { op, base, seeds, pick: null, msgId } })
+        if (isMobile()) useUi.getState().toast('3 个候选已就绪')
+      })
+      .catch((e: unknown) => {
+        // 生成失败:退还积分,解锁,让用户可以重试
+        studio().refund(cst)
+        set((s) => ({ messages: s.messages.filter((m) => m.id !== progressId), busy: false }))
+        tell(`生成失败，已退还 ${cst} 积分。${e instanceof Error && e.message ? e.message : ''}`.trim())
+      })
   }
 
   const handle: AgentState['handle'] = (draft, source, conf) => {
@@ -176,11 +181,20 @@ export const useAgent = create<AgentState>((set, get) => {
       add({ kind: 'text', who: 'user', text })
       if (locked()) return void tell(LOCK_TEXT)
       const st = studio()
-      const r = parseIntent(text, { sections: st.song.sections, bars: st.song.bars, selection: st.selection })
-      if (r.kind === 'op') handle(r.op, 'chat', r.conf)
-      else if (r.kind === 'publish') get().openPublish()
-      else if (r.kind === 'clarify') add({ kind: 'options', text: r.text, tone: 'ask', options: r.options, picked: null })
-      else add({ kind: 'options', text: r.text, tone: 'note', options: r.options, picked: null })
+      set({ busy: true })
+      backend
+        .parse(text, { sections: st.song.sections, bars: st.song.bars, selection: st.selection })
+        .then((r) => {
+          set({ busy: false })
+          if (r.kind === 'op') handle(r.op, 'chat', r.conf)
+          else if (r.kind === 'publish') get().openPublish()
+          else if (r.kind === 'clarify') add({ kind: 'options', text: r.text, tone: 'ask', options: r.options, picked: null })
+          else add({ kind: 'options', text: r.text, tone: 'note', options: r.options, picked: null })
+        })
+        .catch(() => {
+          set({ busy: false })
+          tell('没能理解这句话，请再说一次。')
+        })
     },
 
     handle,
@@ -274,7 +288,16 @@ export const useAgent = create<AgentState>((set, get) => {
     confirmPublish: (id) => {
       patch(id, { state: 'done' })
       dismiss(id)
-      tell('演示环境不会真正发布。真实流程会在这里调用发行接口，7 天后把播放、完播和跳出点数据回流给 Agent，用来调整下一首的建议。')
+      backend
+        .publish(current())
+        .then((r) =>
+          tell(
+            r.ok
+              ? (r.message ?? '已发布。') + '真实流程会在 7 天后把播放、完播和跳出点数据回流给 Agent，用来调整下一首的建议。'
+              : `发布失败：${r.message ?? '请稍后再试'}`,
+          ),
+        )
+        .catch(() => tell('发布失败，请稍后再试。'))
     },
     cancelPublish: (id) => {
       patch(id, { state: 'cancelled' })

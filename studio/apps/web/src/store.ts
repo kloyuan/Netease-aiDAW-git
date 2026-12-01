@@ -29,6 +29,7 @@ interface State {
   commitSong: (label: string) => string
   setSong: (song: Song) => void
   spend: (n: number) => void
+  refund: (n: number) => void
   toggleAgent: () => void
   setMix: (id: TrackId, patch: Partial<Mix>) => void
   setMaster: (on: boolean) => void
@@ -58,6 +59,7 @@ export const useStudio = create<State>((set, get) => {
     },
     setSong: (song) => set({ song }),
     spend: (n) => set((s) => ({ credits: s.credits - n })),
+    refund: (n) => set((s) => ({ credits: s.credits + n })),
     toggleAgent: () => set((s) => ({ agentOpen: !s.agentOpen })),
     setMix: (id, patch) =>
       set((s) => ({ song: { ...s.song, mix: { ...s.song.mix, [id]: { ...s.song.mix[id], ...patch } } } })),
