@@ -14,6 +14,7 @@ import {
   type OpDraft,
   type OpSource,
   type Song,
+  PARSE_TIMEOUT_MS,
 } from '@shenggao/editor-core'
 import { transport } from './audio'
 import { backend } from './backend'
@@ -68,6 +69,9 @@ interface AgentState {
 }
 
 /** 手机上需要用户操作的卡片放进底部弹层;其余留在对话流里 */
+/** 一次页面会话一个 id,后端据此保存对话上下文 */
+const SESSION_ID = Math.random().toString(36).slice(2)
+
 const SHEET_KINDS: Msg['kind'][] = ['options', 'confirm', 'progress', 'cands', 'dsp', 'publish']
 
 const LOCK_TEXT = '当前还有候选没处理，请先采用或放弃。'
@@ -144,8 +148,9 @@ export const useAgent = create<AgentState>((set, get) => {
     const progressId = add({ kind: 'progress', op, cost: cst, dur })
     const base = studio().song
     backend
-      .generate({ op, base })
-      .then(({ seeds, qcFail }) => {
+      .generate({ op, base_version: current(), base })
+      .then(({ candidates, qcFail }) => {
+        const seeds = candidates.map((c) => c.seed ?? 0)
         set((s) => ({ messages: s.messages.filter((m) => m.id !== progressId), busy: false }))
         const msgId = add({ kind: 'cands', op, qcFail, pick: null, state: 'open' })
         set({ pend: { op, base, seeds, pick: null, msgId } })
@@ -182,9 +187,25 @@ export const useAgent = create<AgentState>((set, get) => {
       if (locked()) return void tell(LOCK_TEXT)
       const st = studio()
       set({ busy: true })
+      const ac = new AbortController()
+      const timer = setTimeout(() => ac.abort(), PARSE_TIMEOUT_MS)
       backend
-        .parse(text, { sections: st.song.sections, bars: st.song.bars, selection: st.selection })
+        .parse(
+          {
+            text,
+            session_id: SESSION_ID,
+            context: {
+              sections: st.song.sections,
+              bars: st.song.bars,
+              selection: st.selection,
+              bpm: st.song.bpm,
+              lyrics: st.song.lyrics,
+            },
+          },
+          ac.signal,
+        )
         .then((r) => {
+          clearTimeout(timer)
           set({ busy: false })
           if (r.kind === 'op') handle(r.op, 'chat', r.conf)
           else if (r.kind === 'publish') get().openPublish()
@@ -192,8 +213,9 @@ export const useAgent = create<AgentState>((set, get) => {
           else add({ kind: 'options', text: r.text, tone: 'note', options: r.options, picked: null })
         })
         .catch(() => {
+          clearTimeout(timer)
           set({ busy: false })
-          tell('没能理解这句话，请再说一次。')
+          tell(ac.signal.aborted ? '解析超时了，请重试。' : '没能理解这句话，请再说一次。')
         })
     },
 

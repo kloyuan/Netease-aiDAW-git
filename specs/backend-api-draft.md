@@ -1,4 +1,44 @@
-# 声稿 · 前后端接口草案(v0,供后端评审)
+# 声稿 · 前后端接口约定(v1,后端已回复)
+
+> v0 草案里的 5 个待定项,后端已给出结论,下面「§0 已确认」汇总。后文各接口小节里的旧示例以 §0 为准,仍标【待定】的才是未决。
+> 前端所有后端调用集中在 `studio/packages/editor-core/src/backend.ts` 的 `Backend` 接口;现在是 `MockBackend`,接口细节确认后新增 `HttpBackend` 即可,UI 不改。
+
+## 0. 已确认(来自后端)
+
+| 项 | 结论 |
+|---|---|
+| 候选数据 | 分轨音频 + 小节对齐时间。每个候选:`preview_url`(低码率混合)+ `stems[]`(每轨 URL)+ `timing`(bpm、`bars_start_offset_ms`、每小节起止毫秒)。手机只拉 `preview_url`;不返回 MIDI/音符(V2 再说)。URL 为带有效期的签名 CDN URL。 |
+| 生成 | 异步任务。`POST /v1/jobs`(带 `Idempotency-Key`)→ `job_id`;进度 SSE `GET /v1/jobs/{id}/events`,断线退化轮询 `GET /v1/jobs/{id}`;取消 `DELETE /v1/jobs/{id}`;完成同时发 App 推送。两阶段渲染:先出 2–3 个低质量预览,采用后再触发高质量渲染(新 job)。质检重试/降级全在后端,前端拿到的已过质检,`qc` 仅诊断。 |
+| 积分 | 后端唯一权威。提交时冻结预估,结束结算,响应带 `charged` 和最新 `balance`。后端失败/兜底仍不合格:全退;执行前取消:全退;执行中取消:已耗算力不退、剩余退(比例待产品财务定);看完候选选"都不要":不退。估价由后端随 `intent/parse` 的 Op 响应返回 `estimate: {credits, eta_s}`。mix/master 不调后端,0 积分。 |
+| 登录与工程 | 原生壳经 JS Bridge 注入短期 token,前端用 `Authorization: Bearer`,过期请求原生刷新;不用 Cookie。桌面 Web 走网易账号标准登录,拿同类 token。工程存服务端(`GET/POST /v1/projects`、`GET /v1/projects/{id}`),版本树只存 Op + 产物引用,版本 id 后端分配,写入用 `parent_version` 乐观锁,冲突 409。 |
+| 解析(LLM) | p50 ≤ 1.5s,p95 ≤ 3s;前端 8s 超时提示重试。多轮上下文后端保存,前端带 `session_id`,同一指令最多澄清 1 次,用户记忆也在后端。请求补 `bpm`、`key`、`lyrics`、`recent_ops`。输出必须符合 Op schema,不合法的后端拦截。 |
+
+## 0.1 前端已按此调整(已完成)
+
+- `Backend.parse` 请求带 `session_id` 和 `context{bpm, lyrics, ...}`,结果可带 `estimate`;前端 8 秒超时中止并提示"解析超时了,请重试"。
+- `Backend.generate` 返回 `candidates[]`、`qcFail`、`jobId`,支持 `onProgress` 与 `AbortSignal`(真实实现里对应 SSE 与 DELETE)。
+- 候选里的 `seed` 仅 mock 使用,接入后删除。
+
+## 0.2 前端还欠的活(等后端联调/确认后做)
+
+1. **HttpBackend**:封装 jobs 的 POST、SSE、轮询降级、取消;统一 `Authorization` 与 401 刷新。
+2. **候选试听改走音频**:用 `timing` 做按小节循环和 A/B 同位置切换;桌面按需拉 `stems`;现在的本地合成只留给 mock。
+3. **积分显示以后端为准**:确认卡的"约 N 积分"改用 `estimate`;结算后用 `balance` 刷新(目前本地先扣再退)。
+4. **两阶段渲染 UI**:采用候选后触发高质量渲染,需要新的进度/完成状态。
+5. **工程加载与保存**:启动时拉工程、采用时写版本、409 冲突处理;目前全在内存,刷新即丢。
+6. **登录 / JS Bridge**:取 token、过期刷新;依赖 App 平台组。
+
+## 0.3 仍待确认
+
+- 执行中取消的退款比例(产品、财务)。
+- JS Bridge 的能力清单与 token 有效期(App 平台组)。
+- 两阶段渲染:高质量渲染的 job 如何关联到所采用的候选(建议 `POST /v1/jobs` 带 `from_candidate_id`)。
+- 推送到达后,前端页面是否仍在前台、如何拉起(原生壳还是深链)。
+- SSE 在 WebView 内是否可用(部分内核对长连接有限制),决定轮询是否要做成默认。
+
+---
+以下为 v0 原文(示例形状有变化的地方以 §0 为准):
+
 
 > 读者:后端同事。目的:对齐前端目前**假定**的接口形状,请逐条确认或改写。
 > 前端所有后端调用都集中在 `studio/packages/editor-core/src/backend.ts` 的 `Backend` 接口里;接口定下来后,前端只需新增一个 `HttpBackend` 实现,UI 不用改。
