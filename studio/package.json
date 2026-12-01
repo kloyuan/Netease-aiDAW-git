@@ -1,0 +1,10 @@
+{
+  "name": "shenggao-studio",
+  "private": true,
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "dev": "npm run dev -w @shenggao/web",
+    "build": "npm run build -w @shenggao/web",
+    "typecheck": "npm run typecheck -w @shenggao/editor-core && npm run typecheck -w @shenggao/web"
+  }
+}

@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brand Asset Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* surfaces: graphite tinted warm-neutral */
+  --chassis:#1d1e22; --panel:#26272c; --inset:#111214; --screen:#0a0a0b; --line:#34353b;
+  --text:#e4e2de; --text-dim:#8b8a88; --text-faint:#55555a;
+  /* signal */
+  --phosphor:#ec6a3c; --phosphor-dim:#8a3d22; --rec:#e0392f;
+  /* tracks */
+  --t-lead:#ec6a3c; --t-bass:#6b9cf2; --t-drum:#62d3a0; --t-pad:#b184f0;
+  /* flat blocks (Interface reference 1) */
+  --blk-blue:#55a0da; --blk-red:#dc4d41; --blk-grey:#e8e8e6; --navy:#141a22;
+  --aluminium:#e9e9ea;
+  --display:"Archivo","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+  --mono:"JetBrains Mono","SF Mono",ui-monospace,"PingFang SC",monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--chassis);color:var(--text);font:400 15px/1.65 var(--mono);-webkit-font-smoothing:antialiased}
+main{max-width:1080px;margin:0 auto;padding:0 20px 120px}
+section{padding:72px 0 0}
+h1,h2{font-family:var(--display);font-weight:800;letter-spacing:-.02em;line-height:1}
+h1{font-size:clamp(56px,11vw,128px)}
+h2{font-size:clamp(32px,5vw,52px);margin-bottom:8px}
+h3{font:700 13px/1.4 var(--mono);color:var(--phosphor);margin:40px 0 12px}
+p{max-width:62ch;color:var(--text-dim)}
+.sub{margin-bottom:32px}
+.src{font-size:12px;color:var(--text-faint);margin-top:10px}
+
+/* hero */
+.hero{padding-top:56px}
+.hero .bar{display:flex;gap:24px;flex-wrap:wrap;font-size:12px;color:var(--text-dim);padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:56px}
+.hero .bar i{display:inline-block;width:7px;height:7px;background:var(--t-drum);margin-left:8px;vertical-align:1px}
+.hero h1 span{display:block;color:var(--phosphor);text-shadow:0 0 28px rgba(236,106,60,.35)}
+.hero p{margin-top:28px;font-size:17px;color:var(--text)}
+
+/* principles */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line)}
+.three>div{padding:24px;border-right:1px solid var(--line)}
+.three>div:last-child{border:0}
+.three b{display:block;font:800 24px/1.2 var(--display);margin-bottom:8px;color:var(--text)}
+.three p{font-size:13px}
+
+/* swatches */
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sw div{border:1px solid var(--line);background:var(--panel)}
+.sw i{display:block;height:72px}
+.sw span{display:block;padding:8px 10px;font-size:12px;line-height:1.5}
+.sw em{font-style:normal;color:var(--text-faint);display:block}
+.ratio{display:flex;height:36px;margin-top:16px;border:1px solid var(--line)}
+.ratio i{display:block}
+.ratio-lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--text-faint);margin-top:6px}
+.blocks{display:grid;grid-template-columns:repeat(3,1fr);height:200px;margin-top:12px}
+.blocks div{padding:14px;color:#0a0a0a;display:flex;flex-direction:column;justify-content:space-between;font-weight:700;font-size:12px}
+.blocks b{font:800 44px/1 var(--display)}
+
+/* type */
+.type{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.type>div{border:1px solid var(--line);background:var(--panel);padding:24px}
+.type .big{font:800 56px/1 var(--display);color:var(--text);letter-spacing:-.02em;margin:12px 0}
+.type .lcd{font:700 56px/1 var(--mono);color:var(--phosphor);text-shadow:0 0 14px rgba(236,106,60,.5);margin:12px 0}
+.type small{font-size:12px;color:var(--text-faint)}
+.type p{font-size:13px}
+
+/* components */
+.rig{display:grid;grid-template-columns:1.1fr .9fr;gap:12px}
+.box{background:var(--panel);border:1px solid var(--line);padding:24px;position:relative}
+.box>small{position:absolute;top:10px;left:14px;font-size:11px;color:var(--text-faint)}
+.screen{background:var(--screen);border:1px solid #000;box-shadow:inset 0 0 40px rgba(0,0,0,.9);padding:16px;position:relative;overflow:hidden;
+  background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+.screen svg{display:block;width:100%;height:96px}
+.screen .row{display:flex;justify-content:space-between;color:var(--phosphor);font-size:12px;opacity:.75}
+.screen .num{font:700 44px/1 var(--mono);color:var(--phosphor);text-shadow:0 0 12px rgba(236,106,60,.5);margin:4px 0}
+.knobs{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;margin-top:8px}
+.knob{text-align:center;font-size:11px;color:var(--text-dim)}
+.knob b{display:block;width:76px;height:76px;border-radius:50%;margin:0 auto 10px;position:relative;
+  background:repeating-radial-gradient(circle at 50% 50%,#f4f4f5 0 1.5px,#cfcfd2 1.5px 3px);
+  box-shadow:0 8px 14px rgba(0,0,0,.55),inset 0 1px 0 #fff;
+  transform:rotate(var(--a,0deg));transition:transform .5s var(--ease)}
+.knob b::after{content:"";position:absolute;top:7px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--phosphor);box-shadow:0 0 0 2px #1a1a1a}
+.knob.sm b{width:48px;height:48px}.knob.sm b::after{width:6px;height:6px;margin-left:-3px;top:5px;box-shadow:none}
+.btns{display:flex;gap:12px;margin-top:20px}
+.btn{width:52px;height:52px;border-radius:50%;border:0;background:radial-gradient(circle at 50% 30%,#35363c,#202125);color:var(--text-dim);
+  box-shadow:0 4px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);display:grid;place-items:center;cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 2px rgba(0,0,0,.6),inset 0 1px 3px rgba(0,0,0,.6)}
+.btn.rec{background:radial-gradient(circle at 50% 30%,#1a1a1c,#0c0c0d)}
+.btn.rec::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--rec)}
+.btn.stop{background:radial-gradient(circle at 50% 30%,#1a1a1c,#0c0c0d)}
+.btn.stop::before{content:"";width:14px;height:14px;background:var(--phosphor)}
+.btn.play::before{content:"";border-left:16px solid var(--text-dim);border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+.btn:focus-visible,.pill:focus-visible{outline:2px solid var(--phosphor);outline-offset:3px}
+.strip{display:grid;grid-template-columns:200px 1fr;gap:0;margin-top:12px;border:1px solid var(--line)}
+.strip .h{padding:14px 14px 14px 12px;background:var(--panel)}
+.strip .h+.l{background:var(--inset)}
+.strip .h b{display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px;border-left:0;color:var(--text)}
+.strip .h b::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.pill{font:500 11px var(--mono);padding:5px 10px;margin-right:6px;background:#2e2f35;color:var(--text-dim);border:0;border-radius:4px;box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.pill.on{background:#111;color:var(--phosphor);box-shadow:inset 0 1px 3px rgba(0,0,0,.8)}
+.l{position:relative;min-height:56px;border-bottom:1px solid #000}
+.clip{position:absolute;top:14px;height:30px;border:1px solid var(--c);background:color-mix(in oklch,var(--c) 14%,transparent);border-radius:4px;color:var(--c);font-size:10px;display:flex;align-items:center;justify-content:center;opacity:.9}
+.head{position:absolute;top:0;bottom:0;left:48%;width:2px;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.5)}
+
+/* dos */
+.dd{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dd>div{padding:20px 24px;border:1px solid var(--line);background:var(--panel)}
+.dd h3{margin-top:0}
+.dd li{margin:0 0 8px 16px;color:var(--text-dim);font-size:13px}
+.dd .no h3{color:var(--rec)}
+footer{margin-top:72px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:var(--text-faint);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+@media(max-width:760px){
+  .three,.type,.rig,.dd{grid-template-columns:1fr}
+  .three>div{border-right:0;border-bottom:1px solid var(--line)}
+  .strip{grid-template-columns:1fr}
+  .blocks{height:auto}.blocks div{min-height:120px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<header class="hero">
+  <div class="bar"><span>BRAND ASSET GUIDE v0.1</span><span>网易云音乐 AI 音乐创作工作台</span><span>REF 4 / 4<i></i></span></div>
+  <h1>Hardware<span>that thinks.</span></h1>
+  <p>一台会思考的硬件。有重量的旋钮、发光的示波屏、按下去会回弹的按键。AI 藏在控制感后面,不抢戏。</p>
+</header>
+
+<section>
+  <h2>01 气质</h2>
+  <p class="sub">四张参考图共同指向模拟合成器与老式录音设备:暗色机身、单一荧光橙、等宽数据字。</p>
+  <div class="three">
+    <div><b>实体感</b><p>控件像机器上的零件:旋钮有金属纹路,按键有凹凸,屏幕有微弱扫描线。</p></div>
+    <div><b>单色发光</b><p>屏幕和数据只用一种荧光橙。其余颜色只用来区分轨道。</p></div>
+    <div><b>数据即装饰</b><p>参数、文件名、BPM 本身就是画面。不加插画,不加多余图标。</p></div>
+  </div>
+  <p class="src">来源:plugins.png(机身与旋钮)· Interface reference 2、3(时间线与荧光橙)· Interface reference 1(色块与数据排版)</p>
+</section>
+
+<section>
+  <h2>02 色彩</h2>
+  <p class="sub">暗石墨做底,荧光橙做信号,四条轨道色做区分。</p>
+
+  <h3>机身 Chassis</h3>
+  <div class="sw">
+    <div><i style="background:var(--chassis)"></i><span>Chassis<em>#1D1E22 页面底</em></span></div>
+    <div><i style="background:var(--panel)"></i><span>Panel<em>#26272C 面板、轨道头</em></span></div>
+    <div><i style="background:var(--inset)"></i><span>Inset<em>#111214 凹槽、资源库</em></span></div>
+    <div><i style="background:var(--screen)"></i><span>Screen<em>#0A0A0B 时间线、示波屏</em></span></div>
+    <div><i style="background:var(--aluminium)"></i><span style="color:#ddd">Aluminium<em>#E9E9EA 旋钮表面</em></span></div>
+  </div>
+
+  <h3>信号 Signal</h3>
+  <div class="sw">
+    <div><i style="background:var(--phosphor)"></i><span>Phosphor<em>#EC6A3C 主色:数据、选中、波形</em></span></div>
+    <div><i style="background:var(--phosphor-dim)"></i><span>Phosphor dim<em>#8A3D22 未激活的屏幕字</em></span></div>
+    <div><i style="background:var(--rec)"></i><span>Rec<em>#E0392F 仅用于录音</em></span></div>
+    <div><i style="background:#fff"></i><span style="color:#ddd">Playhead<em>#FFFFFF 唯一的纯白,只给播放头</em></span></div>
+  </div>
+
+  <h3>轨道 Track</h3>
+  <div class="sw">
+    <div><i style="background:var(--t-lead)"></i><span>Lead<em>#EC6A3C</em></span></div>
+    <div><i style="background:var(--t-bass)"></i><span>Bass<em>#6B9CF2</em></span></div>
+    <div><i style="background:var(--t-drum)"></i><span>Drums<em>#62D3A0</em></span></div>
+    <div><i style="background:var(--t-pad)"></i><span>Pad<em>#B184F0</em></span></div>
+    <div><i style="background:#e2b84a"></i><span>Keys<em>#E2B84A 第 5 条轨道(原型新增)</em></span></div>
+  </div>
+  <p class="src">轨道片段用 14% 的轨道色填充加 1px 同色描边,文字用轨道色。</p>
+
+  <h3>用量比例</h3>
+  <div class="ratio"><i style="flex:70;background:var(--screen)"></i><i style="flex:22;background:var(--panel)"></i><i style="flex:5;background:var(--aluminium)"></i><i style="flex:3;background:var(--phosphor)"></i></div>
+  <div class="ratio-lbl"><span>暗面 92%</span><span>橙色不超过 5%,留给真正需要被看见的东西</span></div>
+
+  <h3>营销与启动页:平涂色块</h3>
+  <div class="blocks">
+    <div style="background:var(--blk-blue)"><span>BANK A [01-08]</span><b>Sliders</b></div>
+    <div style="background:var(--blk-red)"><span>GROUP MIXER</span><b>Knobs</b></div>
+    <div style="background:var(--blk-grey)"><span>MODE NATIVE</span><b>Maps</b></div>
+  </div>
+  <p class="src">来自 Interface reference 1。只用于品牌页、引导页、宣传物料;编辑器内不使用大面积平涂。</p>
+</section>
+
+<section>
+  <h2>03 字体</h2>
+  <p class="sub">两套:粗体无衬线说话,等宽字报数据。</p>
+  <div class="type">
+    <div>
+      <small>Display · Archivo 800 / 苹方 Semibold</small>
+      <div class="big">Sliders 08</div>
+      <p>页面标题、模块名、品牌口号。字距略收紧,大小至少相差 1.25 倍。</p>
+    </div>
+    <div>
+      <small>Readout · JetBrains Mono 700</small>
+      <div class="lcd">124.00</div>
+      <p>BPM、小节号、参数值、文件名。荧光橙,带微弱外发光。</p>
+    </div>
+    <div>
+      <small>Label · JetBrains Mono 500 / 12px</small>
+      <div style="font:500 12px var(--mono);margin:16px 0 28px">MUTE  SOLO  CUTOFF  S.01</div>
+      <p>控件标签用英文缩写,不强制全大写;中文界面保留英文缩写作为硬件感记号。</p>
+    </div>
+    <div>
+      <small>Body · 苹方 / JetBrains Mono 400 / 15px</small>
+      <div style="margin:16px 0 28px;color:var(--text)">副歌鼓再密一点</div>
+      <p>对话与说明文字。行宽不超过 65 字符,中文不超过 32 字。</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>04 组件</h2>
+  <p class="sub">下面是可直接参考的组件样式。旋钮可点击,按键可按下。</p>
+
+  <div class="rig">
+    <div class="box">
+      <small>示波屏 SCOPE</small>
+      <div class="screen" style="margin-top:14px">
+        <div class="row"><span>LOC. TOKYO_JP</span><span>MON</span></div>
+        <svg viewBox="0 0 400 96" preserveAspectRatio="none"><path d="M0 60 C 60 10, 120 10, 200 60 S 340 110, 400 40" fill="none" stroke="#ec6a3c" stroke-width="2.5" style="filter:drop-shadow(0 0 4px #ec6a3c)"/></svg>
+        <div class="num">22°</div>
+        <div class="row"><span>CLEAR/STABLE</span><span>14KPH</span></div>
+      </div>
+      <p class="src">黑屏、橙线、辉光、扫描线。波形永远是单线条,不填充。</p>
+    </div>
+    <div class="box">
+      <small>旋钮 KNOB · 点击转动</small>
+      <div class="knobs" style="margin-top:24px">
+        <div class="knob"><b style="--a:-40deg"></b>FORECAST</div>
+        <div class="knob sm"><b style="--a:30deg"></b>COMP</div>
+        <div class="knob sm"><b style="--a:110deg"></b>DRIVE</div>
+        <div class="knob sm"><b style="--a:-90deg"></b>WIDTH</div>
+      </div>
+      <p class="src">铝质同心圆纹,橙色指示点。只有旋钮是亮色实体,所以它们会被注意到。</p>
+      <div class="btns">
+        <button class="btn" aria-label="Loop"></button>
+        <button class="btn play" aria-label="Play"></button>
+        <button class="btn stop" aria-label="Stop"></button>
+        <button class="btn rec" aria-label="Record"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="strip">
+    <div class="h" style="--c:var(--t-lead)"><b>01 LEAD SYNTH</b><button class="pill">MUTE</button><button class="pill on">SOLO</button></div>
+    <div class="l" style="--c:var(--t-lead)"><div class="clip" style="left:6%;width:38%">SYNTH_LEAD_01.WAV</div><div class="clip" style="left:48%;width:46%">SYNTH_LEAD_02.WAV</div><div class="head"></div></div>
+    <div class="h" style="--c:var(--t-bass);border-top:1px solid #000"><b>02 BASS DRIVE</b><button class="pill on">MUTE</button><button class="pill">SOLO</button></div>
+    <div class="l" style="--c:var(--t-bass)"><div class="clip" style="left:10%;width:56%">BASS_LOW_LOOP.WAV</div><div class="head"></div></div>
+  </div>
+  <p class="src">轨道条:编号加名称,右上角一个轨道色圆点。选中的 MUTE/SOLO 凹陷并变橙,未选中的凸起变灰。</p>
+</section>
+
+<section>
+  <h2>05 做与不做</h2>
+  <div class="dd" style="margin-top:24px">
+    <div><h3>做</h3><ul>
+      <li>用阴影和高光做出凸起与凹陷,光源固定在上方</li>
+      <li>一个屏幕只出现一种发光色</li>
+      <li>数字用等宽字,保证 BPM 变化时不跳动</li>
+      <li>动效 150–500ms,缓出曲线;旋钮转动、按键回弹是主要动效</li>
+      <li>AI 生成中的占位块用轨道色虚线描边,不用转圈</li>
+    </ul></div>
+    <div class="no"><h3>不做</h3><ul>
+      <li>渐变文字、玻璃拟态、紫蓝渐变的"AI 感"装饰</li>
+      <li>纯黑 #000 和纯白 #FFF(播放头除外)</li>
+      <li>圆角卡片网格和统一的柔和投影</li>
+      <li>在轨道色以外再引入彩色</li>
+      <li>用机器人、星光、魔法棒作为 AI 的图标</li>
+    </ul></div>
+  </div>
+</section>
+
+<footer><span>Brand Asset Guide v0.1</span><span>依据:Brand Asset Reference 文件夹中 4 张参考图</span></footer>
+</main>
+<script>
+document.querySelectorAll('.knob b').forEach(function(k){
+  var a=parseFloat(k.style.getPropertyValue('--a'))||0;
+  k.parentElement.style.cursor='pointer';
+  k.parentElement.addEventListener('click',function(){a=(a+47)%300;if(a>150)a-=300;k.style.setProperty('--a',a+'deg')});
+});
+</script>
+</body>
+</html>
