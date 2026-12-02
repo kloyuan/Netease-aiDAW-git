@@ -14,9 +14,10 @@ import {
   type OpSource,
   type Song,
   ApiError,
+  type Candidate,
   PARSE_TIMEOUT_MS,
 } from '@shenggao/editor-core'
-import { transport } from './audio'
+import { preview, transport } from './audio'
 import { backend } from './backend'
 import { useStudio } from './store'
 import { isMobile, useUi } from './ui'
@@ -39,6 +40,7 @@ interface Pending {
   op: Op
   base: Song
   seeds: number[]
+  cands: Candidate[]
   pick: number | null
   msgId: number
 }
@@ -48,6 +50,8 @@ interface AgentState {
   memory: string[]
   /** 正在生成(等候选) */
   busy: boolean
+  /** 候选音频正在下载解码 */
+  loading: boolean
   /** 候选已出,等用户采用或放弃 */
   pend: Pending | null
 
@@ -147,7 +151,7 @@ export const useAgent = create<AgentState>((set, get) => {
         const seeds = candidates.map((c) => c.seed ?? 0)
         set((s) => ({ messages: s.messages.filter((m) => m.id !== progressId), busy: false }))
         const msgId = add({ kind: 'cands', op, qcFail, pick: null, state: 'open' })
-        set({ pend: { op, base, seeds, pick: null, msgId } })
+        set({ pend: { op, base, seeds, cands: candidates, pick: null, msgId } })
         if (isMobile()) useUi.getState().toast('3 个候选已就绪')
       })
       .catch((e: unknown) => {
@@ -173,6 +177,7 @@ export const useAgent = create<AgentState>((set, get) => {
     ],
     memory: INITIAL_MEMORY,
     busy: false,
+    loading: false,
     pend: null,
 
     run: (text) => {
@@ -233,9 +238,21 @@ export const useAgent = create<AgentState>((set, get) => {
       if (!p || p.msgId !== id || m?.kind !== 'cands' || m.state !== 'open') return
       set({ pend: { ...p, pick: i } })
       patch(id, { pick: i })
+      const cand = p.cands[i]
+      const scope = p.op.op === 'master' ? null : p.op.scope
+      if (cand?.preview_url) {
+        // 真实后端:候选是音频,在选区里循环;切换时保持在循环里的同一位置
+        transport.pause()
+        set({ loading: true })
+        const barCount = scope ? scope.to - scope.from : p.base.bars
+        preview
+          .play(cand, barCount)
+          .catch((e: unknown) => tell(e instanceof Error ? e.message : '候选音频加载失败，请重试。'))
+          .finally(() => set({ loading: false }))
+        return
+      }
       studio().setSong(applyCandidate(p.base, p.op, p.seeds[i]!))
       // 在原位置循环试听这一段(restyle 则是整首)
-      const scope = p.op.op === 'master' ? null : p.op.scope
       if (scope) {
         transport.setLoop(scope.from, scope.to)
         transport.play(scope.from * 16)
@@ -247,6 +264,7 @@ export const useAgent = create<AgentState>((set, get) => {
       const m = get().messages.find((x) => x.id === id)
       if (!p || p.pick === null || m?.kind !== 'cands' || m.state !== 'open') return
       patch(id, { state: 'adopting' })
+      preview.stop()
       setTimeout(() => {
         set({ pend: null })
         transport.setLoop(0, studio().song.bars)
@@ -262,6 +280,7 @@ export const useAgent = create<AgentState>((set, get) => {
       const p = get().pend
       const m = get().messages.find((x) => x.id === id)
       if (!p || m?.kind !== 'cands' || m.state !== 'open') return
+      preview.stop()
       studio().setSong(p.base)
       set({ pend: null })
       transport.setLoop(0, p.base.bars)

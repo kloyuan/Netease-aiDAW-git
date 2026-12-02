@@ -111,6 +111,7 @@ export function Candidates({ m }: { m: Of<'cands'> }) {
   const pick = useAgent((s) => s.pickCandidate)
   const adopt = useAgent((s) => s.adopt)
   const discard = useAgent((s) => s.discard)
+  const loading = useAgent((s) => s.loading)
   const open = m.state === 'open'
   const mobile = useIsMobile()
   // 手机上左右滑动切换候选:向左滑到下一个,向右滑到上一个
@@ -137,6 +138,7 @@ export function Candidates({ m }: { m: Of<'cands'> }) {
         <button type="button" className="btn sm pri" disabled={!open || m.pick === null} onClick={() => adopt(m.id)}>采用所选</button>
         <button type="button" className="btn sm" disabled={!open} onClick={() => discard(m.id)}>都不要，放弃</button>
       </div>
+      {open && loading && <div className="note">正在加载试听音频…</div>}
       {m.state === 'adopting' && <div className="note">渲染高质量版本…</div>}
       {m.state === 'adopted' && <div className="note">已采用候选 {CANDIDATE_LABELS[m.pick!]}，存为 {m.adoptedId}。</div>}
     </div>
